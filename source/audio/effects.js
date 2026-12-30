@@ -31,7 +31,7 @@ function ca() {
     if (!e) return null;
     oa = new e();
   }
-  return (oa.state !== `running` && oa.resume(), oa);
+  return (oa.state !== `running` && oa.resume().catch(() => {}), oa);
 }
 
 function U(e, t, n = `sine`, r = 0.15, i = 0, a) {

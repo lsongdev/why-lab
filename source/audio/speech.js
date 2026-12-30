@@ -2,6 +2,7 @@
 import { currentLanguage as mi, hi } from "../locales/index.js";
 import { i18n as N } from "../vendor/i18next.js";
 import { da, ca } from "./effects.js";
+import { prefersMediaAudio, unlockMedia, playMedia, stopMedia } from "./media.js";
 
 var pa = 24e3;
 
@@ -121,8 +122,7 @@ function co(e) {
 
 var lo = null;
 
-var uo =
-  !(`userActivation` in navigator) || navigator.userActivation.hasBeenActive;
+var uo = navigator.userActivation?.hasBeenActive === true;
 
 var fo = 0;
 
@@ -155,10 +155,23 @@ var _o = null;
 
 var es = Promise.resolve();
 
-function ts(e, t) {
+async function ts(e, t, generation) {
+  const r = ca();
+  if (!r || !e.length || generation !== fo) return false;
+  // Safari can suspend/interrupt the context when entering from a direct URL,
+  // switching tabs or returning from another audio session.
+  if (r.state !== "running") {
+    await Promise.race([
+      r.resume().catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, 1500)),
+    ]);
+  }
+  if (generation !== fo) return true;
+  if (r.state !== "running") {
+    setEngine("mili-blocked");
+    return false;
+  }
   return new Promise((n) => {
-    let r = ca();
-    if (!r || !e.length) return n();
     setEngine("mili");
     let i = r.createBuffer(1, e.length, pa);
     i.copyToChannel(e, 0);
@@ -166,10 +179,10 @@ function ts(e, t) {
     ((a.buffer = i),
       a.connect(r.destination),
       (a.onended = () => {
-        (t?.classList.remove(`speaking`), n());
+        (t?.classList.remove(`speaking`), n(true));
       }),
-      t?.classList.add(`speaking`),
-      a.start());
+      t?.classList.add(`speaking`));
+    try { a.start(); } catch { t?.classList.remove("speaking"); n(false); }
   });
 }
 
@@ -179,7 +192,10 @@ function ns(e, t) {
   let r = ro(n);
   es = es.then(async () => {
     let n = await r;
-    t === fo && (await (n ? ts(n, e.el) : go(e, t)));
+    if (t !== fo) return;
+    if (n && prefersMediaAudio && await playMedia(n, e.el)) return;
+    if (t !== fo) return;
+    if (!n || !(await ts(n, e.el, t))) { if (t === fo) await go(e, t); }
   });
 }
 
@@ -198,6 +214,7 @@ function as() {
     _a.size && ha?.postMessage(`cancel`),
     _a.forEach(resolve => resolve(null)),
     _a.clear(),
+    stopMedia(),
     _o?.stop(),
     (_o = null),
     io?.cancel(),
@@ -215,22 +232,28 @@ function os(e, t = {}) {
 
 var ss = () => !!io || mo();
 
-var cs = [`click`, `touchend`, `keydown`];
+var cs = [`click`, `touchend`, `pointerup`, `keydown`];
 
 function ls() {
-  ((uo = !0),
-    cs.forEach((e) => window.removeEventListener(e, ls, !0)),
-    ca(),
-    io?.speak(new SpeechSynthesisUtterance(` `)));
-  let e = lo;
-  ((lo = null), e && !da() && is(e));
+  // Resume on every trusted gesture, not only the first. iOS may interrupt
+  // Web Audio when another app/session controls audio or the page reappears.
+  const first = !uo;
+  uo = true;
+  if (!da()) {
+    ca();
+    if (mo()) unlockMedia();
+    if (first && !mo()) io?.speak(new SpeechSynthesisUtterance(" "));
+  }
+  const queued = lo;
+  lo = null;
+  if (queued && !da()) is(queued);
 }
-
-uo || cs.forEach((e) => window.addEventListener(e, ls, !0));
+cs.forEach(event => window.addEventListener(event, ls, { capture: true, passive: true }));
 
 var us = navigator.audioSession;
 
-(us && (us.type = `playback`),
+try { if (us) us.type = "playback"; } catch {}
+(
   N.on(`languageChanged`, ho),
   document.readyState === `complete`
     ? ho()
