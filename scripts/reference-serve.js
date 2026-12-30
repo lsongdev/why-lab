@@ -13,7 +13,7 @@ http.createServer(async(req,res)=>{
   const path=resolve(root,ext?'.'+pathname:'index.html');
   if(!path.startsWith(root+sep)||!types[extname(path)])throw Error();
   const body=await readFile(path);
-  res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff',
+  res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':/^\/audio\/mili\/bin\/[a-z]+-[0-9a-f]{10}\.(?:js|wasm|gguf)$/.test(pathname)?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff',
    'Content-Security-Policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"});
   res.end(req.method==='HEAD'?undefined:body);
  }catch{res.writeHead(404);res.end('Not found');}

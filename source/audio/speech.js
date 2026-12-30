@@ -227,9 +227,20 @@ function os(e, t = {}) {
   if (!ss() || da()) return;
   ho();
   let n = typeof e == `string` ? [{ text: e }] : e;
-  (t.queue || as(), uo ? is(n) : (lo = [...(t.queue && lo ? lo : []), ...n]));
+  if (!t.queue) as();
+  if (uo) is(n);
+  else {
+    lo = [...(t.queue && lo ? lo : []), ...n];
+    prepareSpeech(n[0]?.text);
+  }
 }
 
+function prepareSpeech(text) {
+  if (!text || !mo() || da()) return;
+  ho();
+  const normalized = co(text);
+  if (normalized) ha?.postMessage({type:"warm",text:normalized});
+}
 var ss = () => !!io || mo();
 
 var cs = [`click`, `touchend`, `pointerup`, `keydown`];
@@ -255,8 +266,6 @@ var us = navigator.audioSession;
 try { if (us) us.type = "playback"; } catch {}
 (
   N.on(`languageChanged`, ho),
-  document.readyState === `complete`
-    ? ho()
-    : window.addEventListener(`load`, ho, { once: !0 }));
+  ho());
 
-export { as, os, ss, ho };
+export { as, os, ss, ho, prepareSpeech };

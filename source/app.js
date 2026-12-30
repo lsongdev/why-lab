@@ -16,6 +16,7 @@ import { _s, ec } from "./components/layout.js";
 import { element as P } from "./engine/dom.js";
 import { lessons as ev } from "./lessons/registry.js";
 import { LessonPlayer as ic } from "./engine/scene.js";
+import { prepareSpeech } from "./audio/speech.js";
 import "./vendor/module-preload.js";
 
 var tv = location.origin;
@@ -73,6 +74,8 @@ var av = (e) => {
 };
 
 function ov(e, t) {
+  // The featured first lesson is likely to be opened while the child browses.
+  if (t.length) prepareSpeech(_i(t[0].id).intro[0]);
   return _s(
     e,
     `home`,
@@ -83,7 +86,7 @@ function ov(e, t) {
           ...t.map((e) =>
             P(
               `a`,
-              { class: `ep-card`, href: gi(si(e.id)) },
+              { class: `ep-card`, href: gi(si(e.id)), onPointerdown: () => prepareSpeech(_i(e.id).intro[0]) },
               P(`div`, { class: `ep-thumb`, html: e.thumb }),
               P(
                 `div`,

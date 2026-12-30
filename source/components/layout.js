@@ -8,7 +8,7 @@ import {
   lessonPath as si,
 } from "../locales/index.js";
 import { soundEffects as W } from "../audio/effects.js";
-import { as, os, ss } from "../audio/speech.js";
+import { as, os, ss, prepareSpeech } from "../audio/speech.js";
 import { i18n as N } from "../vendor/i18next.js";
 
 var ds = `
@@ -108,8 +108,12 @@ var fs = class {
     });
   }
   async talk(e) {
-    for (let t = 0; t < e.length; t++)
-      (await this.say(e[t]), t < e.length - 1 && (await this.waitTap()));
+    for (let t = 0; t < e.length; t++) {
+      const typing = this.say(e[t]);
+      if (t < e.length - 1) prepareSpeech(e[t+1]);
+      await typing;
+      if (t < e.length - 1) await this.waitTap();
+    }
   }
   waitTap() {
     return (

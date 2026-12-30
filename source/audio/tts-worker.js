@@ -11,7 +11,34 @@ async function download(name) {
   return new Uint8Array(await response.arrayBuffer());
 }
 let generation = 0;
-let chain = Promise.resolve();
+const MAX_CACHE_BYTES = 4 * 1024 * 1024;
+const audioCache = new Map();
+let cacheBytes = 0;
+let running = false;
+const activeQueue = [];
+let warmRequest = null;
+function remember(text, audio) {
+  if (!audio.length || audio.byteLength > MAX_CACHE_BYTES || audioCache.has(text)) return;
+  audioCache.set(text, audio);
+  cacheBytes += audio.byteLength;
+  while (cacheBytes > MAX_CACHE_BYTES || audioCache.size > 12) {
+    const key = audioCache.keys().next().value;
+    cacheBytes -= audioCache.get(key).byteLength;
+    audioCache.delete(key);
+  }
+}
+function cached(text) {
+  const audio = audioCache.get(text);
+  if (audio) { audioCache.delete(text); audioCache.set(text, audio); }
+  return audio;
+}
+function deliver(id, pcm) {
+  if (!Number.isSafeInteger(id)) return;
+  if (!pcm?.length) { postMessage({id,audio:null}); return; }
+  // Keep the bounded cache in the worker, transfer a separate playback copy.
+  const audio = pcm.slice();
+  postMessage({id,audio},[audio.buffer]);
+}
 const initialized = (async () => {
   const manifest = await fetch(new URL('files.json', ROOT)).then(r => {
     if (!r.ok) throw new Error('TTS manifest unavailable');
@@ -42,6 +69,8 @@ async function synthesize({id,text}, version) {
   const state = await initialized;
   if (!state || version !== generation) return;
   try {
+    const hit = cached(text);
+    if (hit) { deliver(id,hit); return; }
     const {model,voiceId} = state;
     const parts = [];
     let length = 0;
@@ -59,15 +88,41 @@ async function synthesize({id,text}, version) {
     const audio = new Float32Array(length);
     let offset = 0;
     for (const part of parts) {audio.set(part,offset);offset += part.length;}
-    postMessage({id,audio: length ? audio : null},[audio.buffer]);
+    remember(text, audio);
+    deliver(id, audio);
   } catch (error) {
     console.error('Mili TTS synthesis:',error);
-    postMessage({id,audio:null});
+    deliver(id, null);
   }
 }
+async function pump() {
+  if (running) return;
+  running = true;
+  try {
+    const state = await initialized;
+    if (!state) return;
+    while (activeQueue.length || warmRequest) {
+      const job = activeQueue.shift() ?? warmRequest;
+      if (job === warmRequest) warmRequest = null;
+      await synthesize(job, job.version);
+    }
+  } finally { running = false; }
+}
 onmessage = ({data}) => {
-  if (data === 'cancel') {generation++;return;}
-  if (!data || typeof data.text !== 'string' || !Number.isSafeInteger(data.id)) return;
-  const version = generation;
-  chain = chain.then(() => synthesize(data,version));
+  if (data === "cancel") {
+    generation++;
+    activeQueue.length = 0;
+    warmRequest = null;
+    return;
+  }
+  if (!data || typeof data.text !== "string") return;
+  const job = {...data, version:generation};
+  if (data.type === "warm") {
+    if (!cached(data.text)) warmRequest = job;
+  } else if (Number.isSafeInteger(data.id)) {
+    // A demand request takes priority over any speculative request.
+    if (warmRequest?.text === data.text) warmRequest = null;
+    activeQueue.push(job);
+  } else return;
+  void pump();
 };
