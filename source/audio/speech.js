@@ -12,12 +12,16 @@ var ha = null;
 var ga = 0;
 
 var _a = new Map();
+var initTimer = null;
+const setEngine = (engine) => { document.documentElement.dataset.ttsEngine = engine; };
 
 var eo = () => ma;
 
 function to() {
   if (ma === `idle`) {
     ma = `loading`;
+    setEngine("mili-loading");
+    initTimer = setTimeout(no, 20000);
     try {
       ha = new Worker(
         new URL("./tts-worker.js", import.meta.url),
@@ -31,13 +35,15 @@ function to() {
         e === `failed`
           ? no()
           : e === `ready`
-            ? (ma = `ready`)
+            ? (clearTimeout(initTimer), ma = `ready`, setEngine("mili-ready"))
             : (_a.get(e.id)?.(e.audio), _a.delete(e.id));
       }));
   }
 }
 
 function no() {
+  clearTimeout(initTimer);
+  setEngine("system-fallback");
   ((ma = `failed`),
     ha?.terminate(),
     (ha = null),
@@ -120,9 +126,7 @@ var uo =
 
 var fo = 0;
 
-var po = !!navigator.connection?.saveData && !!io;
-
-var mo = () => mi() === `zh` && !po && eo() !== `failed`;
+var mo = () => mi() === `zh` && eo() !== `failed`;
 
 function ho() {
   mo() && !da() && to();
@@ -132,6 +136,7 @@ function go(e, t) {
   return new Promise((n) => {
     let r = co(e.text);
     if (!r || !io) return n();
+    setEngine(mi() === "zh" ? "system-fallback" : "system");
     let i = new SpeechSynthesisUtterance(r);
     ((i.lang = oo?.lang ?? hi()),
       oo && (i.voice = oo),
@@ -154,6 +159,7 @@ function ts(e, t) {
   return new Promise((n) => {
     let r = ca();
     if (!r || !e.length) return n();
+    setEngine("mili");
     let i = r.createBuffer(1, e.length, pa);
     i.copyToChannel(e, 0);
     let a = (_o = r.createBufferSource());
@@ -180,7 +186,8 @@ function ns(e, t) {
 var rs = null;
 
 function is(e) {
-  (rs ??= mo() && (eo() === `ready` || !io)) || io?.resume();
+  (rs ??= mo()) || io?.resume();
+  if (rs) ca();
   for (let t of e) rs ? ns(t, fo) : go(t, fo);
 }
 
