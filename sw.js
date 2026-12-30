@@ -2,8 +2,9 @@
 // and cached only when needed. Scope-specific names avoid other site caches.
 const scope = new URL(self.registration.scope);
 const prefix = "why-lab:" + scope.pathname + ":";
-const shell = prefix + "shell-v4";
+const shell = prefix + "shell-v5";
 const models = prefix + "models-v1";
+const shared = prefix + "shared-v1";
 const files = [
   "index.html",
   "app.js",
@@ -20,11 +21,6 @@ const files = [
   "components/layout.js",
   "components/owl.js",
   "components/pages.js",
-  "vendor/react/index.js",
-  "vendor/react/react.js",
-  "vendor/react/preact.js",
-  "vendor/react/preact-hooks.js",
-  "vendor/react/htm.js",
   "engine/canvas.js",
   "engine/dom.js",
   "engine/scene.js",
@@ -58,7 +54,7 @@ self.addEventListener("install",event => {
 self.addEventListener("activate",event => {
   event.waitUntil((async () => {
     for (const name of await caches.keys()) {
-      if (name.startsWith(prefix) && ![shell,models].includes(name)) await caches.delete(name);
+      if (name.startsWith(prefix) && ![shell,models,shared].includes(name)) await caches.delete(name);
     }
     await self.clients.claim();
   })());
@@ -72,7 +68,7 @@ async function load(request, key, name, cacheFirst = false) {
   }
   try {
     const response = await fetch(request);
-    if (response.ok && response.type === "basic") {
+    if (response.ok && ["basic","cors"].includes(response.type)) {
       try { await cache.put(key,response.clone()); } catch {}
     }
     return response;
@@ -82,10 +78,27 @@ async function load(request, key, name, cacheFirst = false) {
     throw error;
   }
 }
+function isSharedModule(url) {
+  return url.origin === "https://lsong.org" &&
+    url.pathname.startsWith("/scripts/") &&
+    url.pathname.endsWith(".js");
+}
+self.addEventListener("message",event => {
+  if (event.data?.type !== "cache-shared" || !Array.isArray(event.data.urls)) return;
+  const urls = [...new Set(event.data.urls)].slice(0,100).filter(value => {
+    try { return isSharedModule(new URL(value)); } catch { return false; }
+  });
+  event.waitUntil(caches.open(shared).then(cache => Promise.allSettled(urls.map(url => cache.add(new Request(url,{mode:"cors",credentials:"omit"}))))));
+});
 self.addEventListener("fetch",event => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+  if (request.method !== "GET") return;
+  if (isSharedModule(url)) {
+    event.respondWith(load(request,url.href,shared));
+    return;
+  }
+  if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   const relative = url.pathname.slice(scope.pathname.length);
   if (/^audio\/mili\/bin\/[^/]+-[0-9a-f]{10}\.(?:wasm|gguf|js)$/.test(relative)) {
     event.respondWith(load(request,url.href,models,true));

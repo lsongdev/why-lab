@@ -23,7 +23,7 @@ No build process is required. The static root is ready for GitHub Pages project 
 - `lessons/`: fan, bicycle, Earth, warm/cold AC, stars; shared AC simulation
 - `locales/`: bilingual text for each lesson and shared UI
 - `assets/`: shared stylesheet
-- `vendor/`: internationalization and a pinned local snapshot of the [Lsong Preact/HTM core](https://lsong.org/scripts/react/index.js). No framework build step or remote runtime is needed.
+- `vendor/`: internationalization only. The UI directly imports [Lsong Preact/HTM](https://lsong.org/scripts/react/index.js) without copying the shared library. HTTPS sessions cache the shared modules for offline use. No build step is needed.
 
 The UI components use HTM templates; a small LessonPage lifecycle bridge mounts and disposes the imperative experiment engine, preserving its original Canvas/SVG animation behavior. No virtual DOM is used per animation frame.
 

@@ -1,4 +1,4 @@
-import { html } from "../vendor/react/index.js";
+import { html } from "https://lsong.org/scripts/react/index.js";
 import { uiText, currentLanguage, linkForLanguage, languageDetector } from "../locales/index.js";
 import { i18n } from "../vendor/i18next.js";
 import { scopedOwlSvg } from "./owl.js";

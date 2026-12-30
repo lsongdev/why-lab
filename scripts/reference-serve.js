@@ -20,7 +20,7 @@ http.createServer(async(req,res)=>{
   if(source && !['/','/index.html','/app.js','/manifest.webmanifest','/sw.js'].includes(pathname) && (!publicDirs.has(pathname.split('/')[1])||!ext))throw Error();
   const body=await readFile(path);
   res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':/^\/audio\/mili\/bin\/[a-z]+-[0-9a-f]{10}\.(?:js|wasm|gguf)$/.test(pathname)?'public, max-age=31536000, immutable':'no-cache','X-Content-Type-Options':'nosniff',
-   'Content-Security-Policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"});
+   'Content-Security-Policy':"default-src 'self'; script-src 'self' https://lsong.org 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://lsong.org; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"});
   res.end(req.method==='HEAD'?undefined:body);
  }catch{res.writeHead(404);res.end('Not found');}
 }).listen(port,host,()=>console.log('Why Lab listening at http://'+host+':'+port));

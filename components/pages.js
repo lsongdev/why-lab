@@ -1,4 +1,4 @@
-import { html, useEffect, useLayoutEffect, useRef } from "../vendor/react/index.js";
+import { html, useEffect, useLayoutEffect, useRef } from "https://lsong.org/scripts/react/index.js";
 import { SiteFrame, AuthorLink } from "./layout.js";
 import { scopedOwlSvg } from "./owl.js";
 import { LessonPlayer } from "../engine/scene.js";

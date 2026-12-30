@@ -1,4 +1,4 @@
-import { html, render } from "./vendor/react/index.js";
+import { html, render } from "https://lsong.org/scripts/react/index.js";
 import {
   lessonPath, localizedPath, lessonText, languageTag,
   currentLanguage, linkForLanguage, historyState, parseRoute, routePath
@@ -105,5 +105,14 @@ handleRouteChange();
 
 if (isSecureContext && "serviceWorker" in navigator) {
   navigator.serviceWorker.register(new URL("./sw.js",import.meta.url))
+    .then(() => navigator.serviceWorker.ready)
+    .then(registration => {
+      // Imports load before this module executes. Cache that actual shared
+      // dependency graph for offline use; no duplicated source in the repo.
+      const urls = performance.getEntriesByType("resource")
+        .map(entry => entry.name)
+        .filter(url => url.startsWith("https://lsong.org/scripts/") && url.endsWith(".js"));
+      registration.active?.postMessage({type:"cache-shared",urls});
+    })
     .catch(error => console.warn("Service worker:",error));
 }
