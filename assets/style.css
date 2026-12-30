@@ -33,7 +33,6 @@ body {
   min-height: 100dvh;
   color: var(--ink);
   font-family: var(--body);
-  overscroll-behavior: none;
   margin: 0;
 }
 #app {
@@ -2119,6 +2118,7 @@ html[data-view="home"] body {
 }
 html[data-view="lesson"],
 html[data-view="lesson"] body {
+  overscroll-behavior: none;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;

@@ -2,7 +2,7 @@
 // and cached only when needed. Scope-specific names avoid other site caches.
 const scope = new URL(self.registration.scope);
 const prefix = "why-lab:" + scope.pathname + ":";
-const shell = prefix + "shell-v5";
+const shell = prefix + "shell-v6";
 const models = prefix + "models-v1";
 const shared = prefix + "shared-v1";
 const files = [
