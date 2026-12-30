@@ -40,7 +40,9 @@ function deliver(id, pcm) {
   postMessage({id,audio},[audio.buffer]);
 }
 const initialized = (async () => {
-  const manifest = await fetch(new URL('files.json', ROOT)).then(r => {
+  const manifestUrl = new URL('files.json', ROOT);
+  manifestUrl.searchParams.set('v', new URL(import.meta.url).searchParams.get('v') || 'dev');
+  const manifest = await fetch(manifestUrl).then(r => {
     if (!r.ok) throw new Error('TTS manifest unavailable');
     return r.json();
   });

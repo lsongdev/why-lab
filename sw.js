@@ -2,7 +2,8 @@
 // and cached only when needed. Scope-specific names avoid other site caches.
 const scope = new URL(self.registration.scope);
 const prefix = "why-lab:" + scope.pathname + ":";
-const shell = prefix + "shell-v6";
+const release = new URL(self.location.href).searchParams.get("v") || "dev";
+const shell = prefix + "shell-" + release;
 const models = prefix + "models-v1";
 const shared = prefix + "shared-v1";
 const files = [
@@ -44,9 +45,24 @@ const files = [
   "vendor/language-detector.js",
   "audio/mili/files.json"
 ];
-const urls = files.map(file => new URL(file,scope).href);
-const known = new Set(urls);
-const entry = new URL("index.html",scope).href;
+function assetUrl(file) {
+  const url = new URL(file,scope);
+  url.searchParams.set("v",release);
+  return url.href;
+}
+const urls = files.map(assetUrl);
+const known = new Set(files);
+const entry = assetUrl("index.html");
+async function navigate(request) {
+  // Keep the installed release's cached document intact. When online, the
+  // server can return a newer HTML/import-map without poisoning the cache.
+  try { return await fetch(request); }
+  catch (error) {
+    const cached = await (await caches.open(shell)).match(entry);
+    if (cached) return cached;
+    throw error;
+  }
+}
 
 self.addEventListener("install",event => {
   event.waitUntil(caches.open(shell).then(cache => cache.addAll(urls)));
@@ -103,8 +119,10 @@ self.addEventListener("fetch",event => {
   if (/^audio\/mili\/bin\/[^/]+-[0-9a-f]{10}\.(?:wasm|gguf|js)$/.test(relative)) {
     event.respondWith(load(request,url.href,models,true));
   } else if (request.mode === "navigate" && (relative === "" || relative === "index.html")) {
-    event.respondWith(load(request,entry,shell));
-  } else if (known.has(url.href)) {
-    event.respondWith(load(request,url.href,shell));
+    event.respondWith(navigate(request));
+  } else if (known.has(relative)) {
+    const requestedVersion = url.searchParams.get("v");
+    if (requestedVersion && requestedVersion !== release) return;
+    event.respondWith(load(request,assetUrl(relative),shell));
   }
 });

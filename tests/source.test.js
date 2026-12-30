@@ -14,7 +14,7 @@ test('all six original course modules have matching routes', async () => {
   for (const [file,id] of Object.entries({'fan':'why-fan-spins','bike':'why-bike-balances','earth':'why-earth-spins','ac/cold':'why-ac-blows-cold','ac/warm':'why-ac-blows-warm','stars':'why-stars-twinkle'})) assert.ok((await readFile('lessons/'+file+'.js','utf8')).includes(id),id);
 });
 test('entry uses ESM source, not a bundled artifact', async () => {
-  const html=await readFile('index.html','utf8'); assert.match(html,/src="\.\/app\.js"/); assert.doesNotMatch(html,/index-[A-Za-z0-9]+\.js/);
+  const html=await readFile('index.html','utf8'); assert.match(html,/src="\.\/app\.js(?:\?v=[^"]+)?"/); assert.doesNotMatch(html,/index-[A-Za-z0-9]+\.js/);
 });
 test('Mili model files match manifest byte lengths and runtime exists', async () => {
   const root = 'audio/mili/';
@@ -40,4 +40,18 @@ test('installable manifest uses project-relative routes and valid PNG icons', as
   const sw=await readFile('sw.js','utf8');
   const files=JSON.parse(sw.match(/const files = (\[[\s\S]*?\]);/)[1]);
   for (const file of files) assert.ok((await readFile(file)).length>0,file);
+});
+test('all local module URLs share one release version', async () => {
+  const html=await readFile('index.html','utf8');
+  const version=html.match(/name="app-version" content="([^"]+)"/)[1];
+  assert.match(version,/^[a-f0-9]{10}$/);
+  assert.ok(html.includes('./app.js?v='+version));
+  assert.ok(html.includes('./assets/style.css?v='+version));
+  const imports=JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+  for (const [source, target] of Object.entries(imports)) {
+    assert.ok(source.startsWith('./'));
+    assert.equal(target,source+'?v='+version);
+    assert.ok((await readFile(source)).length);
+  }
+  assert.match(await readFile('app.js','utf8'),/https:\/\/lsong\.org\/scripts\/react\/index\.js/);
 });

@@ -44,4 +44,4 @@ The manifest, standalone display mode and Apple touch icon also work under a
 project-relative Pages URL. On HTTPS or localhost the service worker caches
 the app shell; speech-model assets are cached on demand. iOS can add the LAN
 HTTP page as a web app, but offline Service Worker support requires HTTPS.
-Bump the shell cache version in `sw.js` when changing the precached file list.
+Before pushing a new release, run `npm run version`. It updates the HTML import map, local CSS/JS URLs and the versioned Service Worker cache together, preventing stale modules from different releases mixing on a CDN. The shared React URL stays unchanged.

@@ -10,6 +10,7 @@ import { lessons } from "./lessons/registry.js";
 const baseUrl = new URL("./", import.meta.url);
 const root = document.documentElement;
 const mount = document.getElementById("app");
+const assetVersion = document.querySelector('meta[name="app-version"]')?.content || "dev";
 const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 if (standalone) root.dataset.standalone = "true";
 if (navigator.standalone === true || (standalone && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
@@ -28,6 +29,17 @@ function updatePageMetadata(path, language, lesson) {
     translate(path === "/about" ? "aboutDescription" : "siteDescription");
   const url = pageUrl(path, language);
   root.dataset.view = lesson ? "lesson" : "home";
+  // In an installed app, request a status bar color matching the actual
+  // page edge. In Safari tabs leave the native translucent chrome alone.
+  if (standalone) {
+    let theme = document.querySelector('meta[name="theme-color"]');
+    if (!theme) {
+      theme = document.createElement("meta");
+      theme.name = "theme-color";
+      document.head.append(theme);
+    }
+    theme.content = lesson ? "#0b1033" : "#fdfbf8";
+  }
   root.lang = languageTag(language);
   document.title = title;
 
@@ -104,7 +116,7 @@ history.replaceState(historyState,"","#" + localizedPath(parseRoute(routePath())
 handleRouteChange();
 
 if (isSecureContext && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register(new URL("./sw.js",import.meta.url))
+  navigator.serviceWorker.register(new URL("./sw.js?v=" + encodeURIComponent(assetVersion),import.meta.url))
     .then(() => navigator.serviceWorker.ready)
     .then(registration => {
       // Imports load before this module executes. Cache that actual shared

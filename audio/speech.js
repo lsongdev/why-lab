@@ -39,7 +39,9 @@ function initializeWorker() {
   showEngine("mili-loading");
   initializationTimer = setTimeout(failWorker, INITIALIZATION_TIMEOUT);
   try {
-    worker = new Worker(new URL("./tts-worker.js", import.meta.url), {type:"module"});
+    const workerUrl = new URL("./tts-worker.js", import.meta.url);
+    workerUrl.searchParams.set("v", document.querySelector('meta[name="app-version"]')?.content || "dev");
+    worker = new Worker(workerUrl, {type:"module"});
   } catch {
     failWorker();
     return;
