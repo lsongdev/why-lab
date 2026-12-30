@@ -18,7 +18,7 @@ import { lessons as ev } from "./lessons/registry.js";
 import { LessonPlayer as ic } from "./engine/scene.js";
 import "./vendor/module-preload.js";
 
-var tv = `https://www.teach-anything.com`;
+var tv = location.origin;
 
 [...fi.map(si)];
 
@@ -33,7 +33,7 @@ function rv(e, t) {
     r = fi.find((t) => si(t) === e),
     i = r && _i(r, t),
     a = i
-      ? `${i.question} · Teach Anything`
+      ? `${i.question} · Why Lab`
       : n(e === `/about` ? `aboutTitle` : `siteTitle`),
     o = i
       ? i.intro.join(t === `zh` ? `` : ` `)
@@ -44,7 +44,7 @@ function rv(e, t) {
       [`link`, { rel: `canonical`, href: s }],
       ...nv(e).map((e) => [`link`, { rel: `alternate`, ...e }]),
       [`meta`, { property: `og:type`, content: `website` }],
-      [`meta`, { property: `og:site_name`, content: `Teach Anything` }],
+      [`meta`, { property: `og:site_name`, content: `Why Lab` }],
       [`meta`, { property: `og:title`, content: a }],
       [`meta`, { property: `og:description`, content: o }],
       [`meta`, { property: `og:url`, content: s }],

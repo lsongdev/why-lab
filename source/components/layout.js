@@ -177,7 +177,7 @@ function _s(e, t, ...n) {
           `a`,
           { class: `brand`, href: gi(`/`) },
           P(`div`, { class: `home-owl`, html: ps(`home`) }),
-          P(`div`, { class: `logo`, html: `Teach <span>Anything</span>` }),
+          P(`div`, { class: `logo`, html: `Why <span>Lab</span>` }),
         ),
         P(`nav`, {}, r, gs()),
         t === `home` ? P(`p`, { class: `tagline` }, H(`tagline`)) : null,
@@ -186,8 +186,7 @@ function _s(e, t, ...n) {
       P(
         `footer`,
         { class: `home-foot` },
-        P(`div`, {}, `Made by `, hs()),
-        ms(`https://v1.teach-anything.com`, H(`oldVersion`)),
+        P(`div`, {}, `Why Lab · `, H(`basedOn`), ms(`https://www.teach-anything.com`, `Teach Anything`), ` (`, hs(), `)`),
       ),
     ),
   );
