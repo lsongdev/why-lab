@@ -1,25 +1,19 @@
-// Reorganized from the original local reference build; see README.md.
-
-function P(e, t = {}, ...n) {
-  let r = document.createElement(e);
-  for (let [e, n] of Object.entries(t))
-    n != null &&
-      n !== !1 &&
-      (e === `class`
-        ? (r.className = String(n))
-        : e === `html`
-          ? (r.innerHTML = String(n))
-          : e === `style` && typeof n == `object`
-            ? Object.assign(r.style, n)
-            : e.startsWith(`on`) && typeof n == `function`
-              ? r.addEventListener(e.slice(2).toLowerCase(), n)
-              : r.setAttribute(e, String(n)));
-  for (let e of n) e != null && e !== !1 && r.append(e);
-  return r;
+export function element(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name,value] of Object.entries(attributes)) {
+    if (value == null || value === false) continue;
+    if (name === "class") node.className = String(value);
+    else if (name === "html") node.innerHTML = String(value);
+    else if (name === "style" && typeof value === "object") Object.assign(node.style,value);
+    else if (name.startsWith("on") && typeof value === "function") node.addEventListener(name.slice(2).toLowerCase(),value);
+    else node.setAttribute(name,String(value));
+  }
+  for (const child of children) if (child != null && child !== false) node.append(child);
+  return node;
 }
 
-var F = (e, t, n) => Math.max(t, Math.min(n, e));
+export const clamp = (value,min,max) => Math.max(min,Math.min(max,value));
 
-var en = (e) => (e < 0.5 ? 2 * e * e : 1 - (-2 * e + 2) ** 2 / 2);
-
-export { P as element, en as easeInOut, F as clamp };
+export function easeInOut(value) {
+  return value < 0.5 ? 2*value*value : 1-(-2*value+2)**2/2;
+}

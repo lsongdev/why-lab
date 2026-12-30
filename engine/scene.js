@@ -1,48 +1,64 @@
 // Reorganized from the original local reference build; see README.md.
-import { OwlNarrator as fs } from "../components/layout.js";
+import { OwlNarrator } from "../components/owl.js";
 import { lessonText as _i, uiText as H } from "../locales/index.js";
 import { ia, da, fa, soundEffects as W, aa } from "../audio/effects.js";
 import { element as P } from "./dom.js";
-import { as, ho, os } from "../audio/speech.js";
+import { stopSpeech, warmSpeech, speak } from "../audio/speech.js";
 
-var tc = class {
-  alive = !0;
+/** Owns timers, frame loops and teardown for a single experiment scene. */
+export class SceneScope {
+  alive = true;
   cleanups = [];
-  add(e) {
-    this.cleanups.push(e);
+
+  add(cleanup) {
+    this.cleanups.push(cleanup);
   }
-  wait(e) {
-    return new Promise((t) => {
-      let n = setTimeout(() => this.alive && t(), e);
-      this.add(() => clearTimeout(n));
+
+  wait(milliseconds) {
+    return new Promise(resolve => {
+      const timer = setTimeout(() => { if (this.alive) resolve(); }, milliseconds);
+      this.add(() => clearTimeout(timer));
     });
   }
-  loop(e) {
-    let t = 0,
-      n = performance.now(),
-      r = (i) => {
-        let a = Math.min(0.05, (i - n) / 1e3);
-        ((n = i), e(i / 1e3, a), (t = requestAnimationFrame(r)));
+
+  loop(draw) {
+    let frameId = 0;
+    let previousTime = performance.now();
+    const frame = now => {
+      if (!this.alive) return;
+      const deltaSeconds = Math.min(0.05, (now - previousTime) / 1000);
+      previousTime = now;
+      draw(now / 1000, deltaSeconds);
+      if (this.alive) frameId = requestAnimationFrame(frame);
+    };
+    frameId = requestAnimationFrame(frame);
+    this.add(() => cancelAnimationFrame(frameId));
+  }
+
+  tween(duration, update) {
+    return new Promise(resolve => {
+      const started = performance.now();
+      let frameId = 0;
+      const frame = now => {
+        if (!this.alive) return;
+        const progress = Math.min(1, (now - started) / duration);
+        update(progress);
+        if (!this.alive) return;
+        if (progress < 1) frameId = requestAnimationFrame(frame);
+        else resolve();
       };
-    ((t = requestAnimationFrame(r)), this.add(() => cancelAnimationFrame(t)));
-  }
-  tween(e, t) {
-    return new Promise((n) => {
-      let r = performance.now(),
-        i = 0,
-        a = (o) => {
-          let s = Math.min(1, (o - r) / e);
-          (t(s), s < 1 ? (i = requestAnimationFrame(a)) : this.alive && n());
-        };
-      ((i = requestAnimationFrame(a)), this.add(() => cancelAnimationFrame(i)));
+      frameId = requestAnimationFrame(frame);
+      this.add(() => cancelAnimationFrame(frameId));
     });
   }
+
   dispose() {
-    this.alive = !1;
-    for (let e of this.cleanups) e();
+    if (!this.alive) return;
+    this.alive = false;
+    for (const cleanup of this.cleanups) cleanup();
     this.cleanups = [];
   }
-};
+}
 
 var nc = `__other__`;
 
@@ -54,14 +70,14 @@ var rc = `<svg viewBox="0 0 80 80" aria-hidden="true">
   <circle cx="42" cy="46" r="2.8" fill="#8f6ff0"/>
 </svg>`;
 
-var ic = class {
+export class LessonPlayer {
   ep;
   onExit;
   root;
   stage;
   actions;
-  owl = new fs();
-  scope = new tc();
+  owl = new OwlNarrator();
+  scope = new SceneScope();
   progress;
   slots;
   text;
@@ -77,7 +93,7 @@ var ic = class {
     );
     r.addEventListener(`click`, () => {
       (fa(!da()),
-        da() ? as() : (W.tap(), ho()),
+        da() ? stopSpeech() : (W.tap(), warmSpeech()),
         (r.textContent = da() ? `🔇` : `🔊`));
     });
     let i = P(
@@ -104,7 +120,7 @@ var ic = class {
   }
   scene() {
     (this.scope.dispose(),
-      (this.scope = new tc()),
+      (this.scope = new SceneScope()),
       (this.stage.innerHTML = ``),
       (this.stage.className = `stage`),
       (this.actions.innerHTML = ``));
@@ -130,11 +146,11 @@ var ic = class {
           (r.push({ text: i.label, el: t }),
             t.addEventListener(`click`, () => {
               e.alive &&
-                (as(), W.tap(), (this.actions.innerHTML = ``), n(i.value));
+                (stopSpeech(), W.tap(), (this.actions.innerHTML = ``), n(i.value));
             }),
             this.actions.append(t));
         }
-        t.length > 1 && os(r, { queue: !0 });
+        t.length > 1 && speak(r, { queue: !0 });
       });
     return {
       stage: this.stage,
@@ -219,7 +235,7 @@ var ic = class {
             o ? P(`span`, { class: `gcard-stamp` }, o) : null,
           );
           (s.addEventListener(`click`, () => {
-            (as(), W.tap(), e(n));
+            (stopSpeech(), W.tap(), e(n));
           }),
             t.append(s));
         };
@@ -239,7 +255,7 @@ var ic = class {
       this.owl.say(
         this.progress.tried.length ? H(`pickAgain`) : this.text.guessPrompt,
       ),
-      os(
+      speak(
         [...t.querySelectorAll(`.gcard`)].map((e) => ({
           text: e.querySelector(`.gcard-text`).textContent,
           el: e,
@@ -450,5 +466,4 @@ export {
   G as predict,
   q as chooseUntilCorrect,
   K as predictionFeedback,
-  ic as LessonPlayer,
 };

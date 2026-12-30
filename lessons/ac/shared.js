@@ -1,5 +1,5 @@
 // Reorganized from the original local reference build; see README.md.
-import { owlSvg as ds } from "../../components/layout.js";
+import { owlSvg as ds } from "../../components/owl.js";
 import { element as P, easeInOut as en, clamp as F } from "../../engine/dom.js";
 import { soundEffects as W } from "../../audio/effects.js";
 

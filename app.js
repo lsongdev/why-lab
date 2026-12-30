@@ -1,158 +1,109 @@
-// Reorganized from the original local reference build; see README.md.
+import { html, render } from "./vendor/react/index.js";
 import {
-  lessonIds as fi,
-  lessonPath as si,
-  localizedPath as oi,
-  lessonText as _i,
-  hi,
-  currentLanguage as mi,
-  linkForLanguage as gi,
-  uiText as H,
-  historyState as ci,
-  parseRoute as ai,
-  routePath,
+  lessonPath, localizedPath, lessonText, languageTag,
+  currentLanguage, linkForLanguage, historyState, parseRoute, routePath
 } from "./locales/index.js";
-import { i18n as N } from "./vendor/i18next.js";
-import { _s, ec } from "./components/layout.js";
-import { element as P } from "./engine/dom.js";
-import { lessons as ev } from "./lessons/registry.js";
-import { LessonPlayer as ic } from "./engine/scene.js";
-import { prepareSpeech } from "./audio/speech.js";
-import "./vendor/module-preload.js";
+import { i18n } from "./vendor/i18next.js";
+import { HomePage, AboutPage, LessonPage } from "./components/pages.js";
+import { lessons } from "./lessons/registry.js";
 
-var tv = new URL("./", import.meta.url).href;
+const baseUrl = new URL("./", import.meta.url);
 const root = document.documentElement;
+const mount = document.getElementById("app");
 const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 if (standalone) root.dataset.standalone = "true";
 if (navigator.standalone === true || (standalone && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
   root.dataset.iosStandalone = "true";
 }
 
-[...fi.map(si)];
-
-var nv = (e) => [
-  { hreflang: `en`, href: tv + "#" + oi(e, `en`) },
-  { hreflang: `zh`, href: tv + "#" + oi(e, `zh`) },
-  { hreflang: `x-default`, href: tv + "#" + oi(e, `en`) },
-];
-
-function rv(e, t) {
-  let n = N.getFixedT(t, `ui`),
-    r = fi.find((t) => si(t) === e),
-    i = r && _i(r, t),
-    a = i
-      ? `${i.question} · Why Lab`
-      : n(e === `/about` ? `aboutTitle` : `siteTitle`),
-    o = i
-      ? i.intro.join(t === `zh` ? `` : ` `)
-      : n(e === `/about` ? `aboutDescription` : `siteDescription`),
-    s = tv + "#" + oi(e, t),
-    c = [
-      [`meta`, { name: `description`, content: o }],
-      [`link`, { rel: `canonical`, href: s }],
-      ...nv(e).map((e) => [`link`, { rel: `alternate`, ...e }]),
-      [`meta`, { property: `og:type`, content: `website` }],
-      [`meta`, { property: `og:site_name`, content: `Why Lab` }],
-      [`meta`, { property: `og:title`, content: a }],
-      [`meta`, { property: `og:description`, content: o }],
-      [`meta`, { property: `og:url`, content: s }],
-    ];
-  return { lang: hi(t), title: a, tags: c };
+function pageUrl(path, language) {
+  return new URL("#" + localizedPath(path, language), baseUrl).href;
 }
 
-function iv(e, t) {
-  let n = rv(e, t);
-  const home = e === "/" || e === "/about";
-  root.dataset.view = home ? "home" : "lesson";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", home ? "#fff1df" : "#0b1033");
-  ((document.documentElement.lang = n.lang),
-    (document.title = n.title),
-    document.head.querySelectorAll(`[data-page]`).forEach((e) => e.remove()));
-  for (let [e, t] of n.tags) {
-    let n = document.createElement(e);
-    for (let [e, r] of Object.entries({ ...t, "data-page": `` }))
-      n.setAttribute(e, r);
-    document.head.append(n);
+function updatePageMetadata(path, language, lesson) {
+  const translate = i18n.getFixedT(language, "ui");
+  const text = lesson && lessonText(lesson.id, language);
+  const title = text ? `${text.question} · Why Lab` : translate(path === "/about" ? "aboutTitle" : "siteTitle");
+  const description = text ? text.intro.join(language === "zh" ? "" : " ") :
+    translate(path === "/about" ? "aboutDescription" : "siteDescription");
+  const url = pageUrl(path, language);
+  root.dataset.view = lesson ? "lesson" : "home";
+  root.lang = languageTag(language);
+  document.title = title;
+
+  const metadata = [
+    ["meta", {name:"description", content:description}],
+    ["link", {rel:"canonical", href:url}],
+    ...["en","zh","x-default"].map(lang => ["link", {
+      rel:"alternate", hreflang:lang, href:pageUrl(path,lang === "x-default" ? "en" : lang)
+    }]),
+    ["meta", {property:"og:type", content:"website"}],
+    ["meta", {property:"og:site_name", content:"Why Lab"}],
+    ["meta", {property:"og:title", content:title}],
+    ["meta", {property:"og:description", content:description}],
+    ["meta", {property:"og:url", content:url}]
+  ];
+  document.head.querySelectorAll("[data-page]").forEach(element => element.remove());
+  for (const [tag,attrs] of metadata) {
+    const element = document.createElement(tag);
+    element.dataset.page = "";
+    for (const [key,value] of Object.entries(attrs)) element.setAttribute(key,value);
+    document.head.append(element);
   }
 }
 
-var av = (e) => {
-  let t = new Date(e + `T00:00:00`);
-  return mi() === `zh`
-    ? `${t.getMonth() + 1}月${t.getDate()}日`
-    : t.toLocaleDateString(`en-US`, { month: `long`, day: `numeric` });
-};
-
-function ov(e, t) {
-  // The featured first lesson is likely to be opened while the child browses.
-  if (t.length) prepareSpeech(_i(t[0].id).intro[0]);
-  return _s(
-    e,
-    `home`,
-    t.length
-      ? P(
-          `div`,
-          { class: `ep-grid` },
-          ...t.map((e) =>
-            P(
-              `a`,
-              { class: `ep-card`, href: gi(si(e.id)), onPointerdown: () => prepareSpeech(_i(e.id).intro[0]) },
-              P(`div`, { class: `ep-thumb`, html: e.thumb }),
-              P(
-                `div`,
-                { class: `ep-meta` },
-                P(`div`, { class: `ep-q` }, _i(e.id).question),
-                P(`div`, { class: `ep-date` }, av(e.date)),
-              ),
-            ),
-          ),
-        )
-      : P(`p`, {}, H(`empty`)),
-  );
+function navigate(hash) {
+  if (hash === location.hash) return;
+  history.pushState(historyState, "", hash);
+  handleRouteChange();
 }
 
-var sv = document.getElementById(`app`);
-
-var cv = null;
-
-function lv(e) {
-  const hash = e.startsWith("#") ? e : "#" + e;
-  if (hash !== location.hash) location.hash = hash;
+function goHome() {
+  navigate(linkForLanguage("/"));
 }
 
-function uv() {
-  let e = ai(routePath()).lang;
-  (e === mi() ? dv() : N.changeLanguage(e), window.scrollTo(0, 0));
+function renderRoute() {
+  const {path: requestedPath} = parseRoute(routePath());
+  const language = currentLanguage();
+  const lesson = lessons.find(item => lessonPath(item.id) === requestedPath);
+  const path = lesson || requestedPath === "/about" ? requestedPath : "/";
+  if (path !== requestedPath) history.replaceState(historyState, "", linkForLanguage("/"));
+  updatePageMetadata(path,language,lesson);
+  if (lesson) render(html`<${LessonPage} key=${lesson.id + ":" + language} lesson=${lesson} language=${language} onExit=${goHome} />`,mount);
+  else if (path === "/about") render(html`<${AboutPage} featuredLesson=${lessons[0]} language=${language} />`,mount);
+  else render(html`<${HomePage} lessons=${lessons} language=${language} />`,mount);
 }
 
-function dv() {
-  (cv?.destroy(), (sv.innerHTML = ``));
-  let { path: e } = ai(routePath()),
-    t = ev.find((t) => si(t.id) === e),
-    n = t || e === `/about` ? e : `/`;
-  (n !== e && history.replaceState(ci, ``, gi(`/`)),
-    iv(n, mi()),
-    (cv = t
-      ? new ic(sv, t, () => lv(gi(`/`)))
-      : n === `/about`
-        ? ec(sv, ev[0])
-        : ov(sv, ev)));
+function handleRouteChange() {
+  const {lang} = parseRoute(routePath());
+  if (lang === currentLanguage()) renderRoute();
+  else i18n.changeLanguage(lang);
+  window.scrollTo(0,0);
 }
 
-N.on("languageChanged", e => {
-  const route = ai(routePath());
-  if (route.lang !== e) history.pushState(ci, "", "#" + oi(route.path, e));
+i18n.on("languageChanged", language => {
+  const route = parseRoute(routePath());
+  if (route.lang !== language) history.pushState(historyState, "", "#" + localizedPath(route.path,language));
   const scroll = window.scrollY;
-  dv();
-  window.scrollTo(0, scroll);
-  sv.querySelector(`[data-lang="${e}"]`)?.focus({preventScroll: true});
+  renderRoute();
+  window.scrollTo(0,scroll);
+  mount.querySelector(`[data-lang="${language}"]`)?.focus({preventScroll:true});
 });
-window.addEventListener("hashchange", uv);
-history.replaceState(ci, "", "#" + oi(ai(routePath()).path, mi()));
-uv();
 
-// Installable/offline enhancement; LAN HTTP on iPhone still supports the
-// system Add to Home Screen action, but Service Workers require HTTPS.
+// Keep navigation inside the existing document. This also keeps the
+// initialized speech Worker alive on iOS WebKit when following hash links.
+mount.addEventListener("click", event => {
+  const link = event.target.closest?.('a[href^="#/"]');
+  if (!link || link.target || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate(link.getAttribute("href"));
+});
+window.addEventListener("hashchange",handleRouteChange);
+history.replaceState(historyState,"","#" + localizedPath(parseRoute(routePath()).path,currentLanguage()));
+handleRouteChange();
+
 if (isSecureContext && "serviceWorker" in navigator) {
-  navigator.serviceWorker.register(new URL("./sw.js", import.meta.url)).catch(error => console.warn("Service worker:",error));
+  navigator.serviceWorker.register(new URL("./sw.js",import.meta.url))
+    .catch(error => console.warn("Service worker:",error));
 }

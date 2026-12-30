@@ -2137,15 +2137,6 @@ html[data-standalone] {
     --top-safe: max(50px, env(safe-area-inset-top, 0px));
   }
 }
-html[data-standalone][data-view="home"] body::before {
-  content: "";
-  pointer-events: none;
-  position: fixed;
-  inset: 0 0 auto;
-  height: var(--top-safe);
-  z-index: 10;
-  background: #fff1df;
-}
 html[data-standalone] .home-inner {
   padding-top: calc(18px + var(--top-safe));
   padding-bottom: max(16px, var(--bottom-safe));
@@ -2155,3 +2146,5 @@ html[data-standalone] .home-inner {
 html[data-ios-standalone] .hud {
   padding-top: max(12px, var(--top-safe));
 }
+
+.lesson-host { height: 100%; width: 100%; }

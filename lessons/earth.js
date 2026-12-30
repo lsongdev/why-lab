@@ -14,7 +14,7 @@ import {
   mf,
   ff,
 } from "../engine/canvas.js";
-import { owlSvg as ds } from "../components/layout.js";
+import { owlSvg as ds } from "../components/owl.js";
 import { soundEffects as W } from "../audio/effects.js";
 import { earthText as z, ea, uiText as H } from "../locales/index.js";
 import {

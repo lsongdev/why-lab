@@ -1,131 +1,85 @@
-// Reorganized from the original local reference build; see README.md.
-import { i18n as N } from "../vendor/i18next.js";
-import { ri, ii } from "./ui.js";
-import { ti, ni } from "./stars.js";
-import { lr, ur } from "./ac-warm.js";
-import { dr, fr } from "./ac-cold.js";
-import { hr, gr } from "./earth.js";
-import { pr, mr } from "./bike.js";
-import { _r, ei } from "./fan.js";
-import { LanguageDetector as cr } from "../vendor/language-detector.js";
+import { i18n } from "../vendor/i18next.js";
+import { LanguageDetector } from "../vendor/language-detector.js";
+import { ri as chineseUI, ii as englishUI } from "./ui.js";
+import { ti as chineseStars, ni as englishStars } from "./stars.js";
+import { lr as chineseWarm, ur as englishWarm } from "./ac-warm.js";
+import { dr as chineseCold, fr as englishCold } from "./ac-cold.js";
+import { hr as chineseEarth, gr as englishEarth } from "./earth.js";
+import { pr as chineseBike, mr as englishBike } from "./bike.js";
+import { _r as chineseFan, ei as englishFan } from "./fan.js";
 
-var I = N.getFixedT(null, `why-ac-blows-warm`);
-
-var L = N.getFixedT(null, `why-ac-blows-cold`);
-
-var R = N.getFixedT(null, `why-bike-balances`);
-
-var z = N.getFixedT(null, `why-earth-spins`);
-
-var B = N.getFixedT(null, `why-fan-spins`);
-
-var V = N.getFixedT(null, `why-stars-twinkle`);
-
-var H = N.getFixedT(null, `ui`);
-
-function ai(e) {
-  let [, t, n] = e.match(/^(\/zh(?=\/|$))?(.*)$/);
-  return { lang: t ? `zh` : `en`, path: n.replace(/\/+$/, ``) || `/` };
+export function parseRoute(path) {
+  const [, chinese, route] = path.match(/^(\/zh(?=\/|$))?(.*)$/);
+  return { lang: chinese ? "zh" : "en", path: route.replace(/\/+$/, "") || "/" };
 }
-
 export function routePath() {
-  const hash = location.hash;
-  return hash.startsWith("#/") ? hash.slice(1) : "/";
+  return location.hash.startsWith("#/") ? location.hash.slice(1) : "/";
 }
-
-var oi = (e, t) => (t === `en` ? e : e === `/` ? `/zh` : `/zh${e}`);
-
-var si = (e) => `/e/${encodeURIComponent(e)}`;
-
-var ci = { opened: !0 };
-
-var li = {
-  name: `url`,
+export function localizedPath(path, language) {
+  return language === "en" ? path : path === "/" ? "/zh" : "/zh" + path;
+}
+export const lessonPath = id => "/e/" + encodeURIComponent(id);
+export const historyState = {opened:true};
+const urlDetector = {
+  name:"url",
   lookup() {
-    if (typeof location < `u`)
-      return ai(routePath()).lang === `zh`
-        ? `zh`
-        : (location.hash.startsWith("#/") || history.state?.opened)
-          ? `en`
-          : void 0;
-  },
+    if (typeof location === "undefined") return;
+    if (parseRoute(routePath()).lang === "zh") return "zh";
+    if (location.hash.startsWith("#/") || history.state?.opened) return "en";
+  }
+};
+const chinese = {
+  ui:chineseUI,
+  "why-stars-twinkle":chineseStars,
+  "why-ac-blows-warm":chineseWarm,
+  "why-ac-blows-cold":chineseCold,
+  "why-earth-spins":chineseEarth,
+  "why-bike-balances":chineseBike,
+  "why-fan-spins":chineseFan,
+};
+const english = {
+  ui:englishUI,
+  "why-stars-twinkle":englishStars,
+  "why-ac-blows-warm":englishWarm,
+  "why-ac-blows-cold":englishCold,
+  "why-earth-spins":englishEarth,
+  "why-bike-balances":englishBike,
+  "why-fan-spins":englishFan,
 };
 
-var ui = {
-  ui: ri,
-  "why-stars-twinkle": ti,
-  "why-ac-blows-warm": lr,
-  "why-ac-blows-cold": dr,
-  "why-earth-spins": hr,
-  "why-bike-balances": pr,
-  "why-fan-spins": _r,
-};
-
-var di = {
-  ui: ii,
-  "why-stars-twinkle": ni,
-  "why-ac-blows-warm": ur,
-  "why-ac-blows-cold": fr,
-  "why-earth-spins": gr,
-  "why-bike-balances": mr,
-  "why-fan-spins": ei,
-};
-
-var fi = Object.keys(ui).filter((e) => e !== `ui`);
-
-var pi = new cr();
-
-(pi.addDetector(li),
-  N.use(pi).init({
-    resources: { zh: ui, en: di },
-    supportedLngs: [`zh`, `en`],
-    fallbackLng: `en`,
-    ns: Object.keys(ui),
-    defaultNS: `ui`,
-    returnObjects: !0,
-    interpolation: { escapeValue: !1 },
-    initAsync: !1,
-    detection: {
-      order: [`url`, `localStorage`, `navigator`],
-      lookupLocalStorage: `ta:lang`,
-      caches: [],
-      convertDetectedLanguage: (e) => (/^zh\b/i.test(e) ? `zh` : `en`),
-    },
-  }));
-
-var mi = () => N.language;
-
-var hi = (e = mi()) => (e === `zh` ? `zh-CN` : `en-US`);
-
-var gi = (e) => "#" + oi(e, mi());
-
-var _i = (e, t = mi()) => N.getResourceBundle(t, e);
-
-var ea = () =>
-  mi() === `zh`
-    ? `"ZCOOL KuaiLe","PingFang SC",sans-serif`
-    : `Fredoka,"PingFang SC",sans-serif`;
-
-var ta = `ta:`;
-
-export {
-  ta,
-  mi as currentLanguage,
-  hi,
-  H as uiText,
-  pi as languageDetector,
-  gi as linkForLanguage,
-  si as lessonPath,
-  _i as lessonText,
-  I as warmAirText,
-  L as coldAirText,
-  R as bikeText,
-  ea,
-  z as earthText,
-  B as fanText,
-  V as starsText,
-  fi as lessonIds,
-  oi as localizedPath,
-  ci as historyState,
-  ai as parseRoute,
-};
+export const lessonIds = Object.keys(chinese).filter(id => id !== "ui");
+export const languageDetector = new LanguageDetector();
+languageDetector.addDetector(urlDetector);
+i18n.use(languageDetector).init({
+  resources:{zh:chinese,en:english},
+  supportedLngs:["zh","en"],
+  fallbackLng:"en",
+  ns:Object.keys(chinese),
+  defaultNS:"ui",
+  returnObjects:true,
+  interpolation:{escapeValue:false},
+  initAsync:false,
+  detection:{
+    order:["url","localStorage","navigator"],
+    lookupLocalStorage:"ta:lang",
+    caches:[],
+    convertDetectedLanguage:value => /^zh\b/i.test(value) ? "zh" : "en"
+  }
+});
+export const currentLanguage = () => i18n.language;
+export const languageTag = (language = currentLanguage()) => language === "zh" ? "zh-CN" : "en-US";
+export const linkForLanguage = path => "#" + localizedPath(path,currentLanguage());
+export const lessonText = (id,language = currentLanguage()) => i18n.getResourceBundle(language,id);
+export const uiText = i18n.getFixedT(null,"ui");
+export const warmAirText = i18n.getFixedT(null,"why-ac-blows-warm");
+export const coldAirText = i18n.getFixedT(null,"why-ac-blows-cold");
+export const bikeText = i18n.getFixedT(null,"why-bike-balances");
+export const earthText = i18n.getFixedT(null,"why-earth-spins");
+export const fanText = i18n.getFixedT(null,"why-fan-spins");
+export const starsText = i18n.getFixedT(null,"why-stars-twinkle");
+export const displayFont = () => currentLanguage() === "zh"
+  ? '"ZCOOL KuaiLe","PingFang SC",sans-serif'
+  : 'Fredoka,"PingFang SC",sans-serif';
+export const storageKeyPrefix = "ta:";
+// Keep storage and experiment imports stable while translating internals.
+export {languageTag as hi, displayFont as ea, storageKeyPrefix as ta};

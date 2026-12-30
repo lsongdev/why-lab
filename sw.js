@@ -2,7 +2,7 @@
 // and cached only when needed. Scope-specific names avoid other site caches.
 const scope = new URL(self.registration.scope);
 const prefix = "why-lab:" + scope.pathname + ":";
-const shell = prefix + "shell-v3";
+const shell = prefix + "shell-v4";
 const models = prefix + "models-v1";
 const files = [
   "index.html",
@@ -18,6 +18,13 @@ const files = [
   "audio/speech.js",
   "audio/tts-worker.js",
   "components/layout.js",
+  "components/owl.js",
+  "components/pages.js",
+  "vendor/react/index.js",
+  "vendor/react/react.js",
+  "vendor/react/preact.js",
+  "vendor/react/preact-hooks.js",
+  "vendor/react/htm.js",
   "engine/canvas.js",
   "engine/dom.js",
   "engine/scene.js",
@@ -39,7 +46,6 @@ const files = [
   "locales/ui.js",
   "vendor/i18next.js",
   "vendor/language-detector.js",
-  "vendor/module-preload.js",
   "audio/mili/files.json"
 ];
 const urls = files.map(file => new URL(file,scope).href);
