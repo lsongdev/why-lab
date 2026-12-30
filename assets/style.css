@@ -29,14 +29,16 @@
 html,
 body {
   background: var(--bg);
-  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   color: var(--ink);
   font-family: var(--body);
   overscroll-behavior: none;
   margin: 0;
 }
 #app {
-  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 button {
   font: inherit;
@@ -91,17 +93,19 @@ canvas.sky {
   font-size: 24px;
   box-shadow: inset 0 -3px #00000040;
 }
-.home {
-  color: #2e2470;
+html[data-view="home"] {
   background:
     linear-gradient(#ffeed6b3 0%, #fdfbf800 340px),
     radial-gradient(40% 30% at 100% 0, #e8e0ffb3, #0000 70%),
     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360' fill='none' stroke='%236a5cc0' stroke-opacity='0.09' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M40 50 q0-12 12-12 q12 0 12 10 q0 8-10 11 v7'/><circle cx='54' cy='78' r='1.6' fill='%236a5cc0' fill-opacity='0.09' stroke='none'/><circle cx='250' cy='70' r='9'/><path d='M150 190 q8-10 16 0 t16 0'/><path d='M300 230 l10 -16 l10 16 z'/><path d='M70 280 h14 M77 273 v14'/><path d='M210 310 q0-10 10-10 q10 0 10 8 q0 7-8 9 v6'/><circle cx='222' cy='334' r='1.4' fill='%236a5cc0' fill-opacity='0.09' stroke='none'/></svg>")
       0 0/360px 360px,
     #fdfbf8;
-  position: fixed;
-  inset: 0;
-  overflow-y: auto;
+}
+.home {
+  color: #2e2470;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 .home-inner {
   max-width: 1160px;
@@ -402,8 +406,10 @@ canvas.sky {
   background: var(--bg);
   flex-direction: column;
   display: flex;
-  position: fixed;
-  inset: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 .hud {
   z-index: 5;
@@ -2102,37 +2108,47 @@ canvas.sky {
   }
 }
 
-/* The document behind a fixed page must share its background, because
-   installed iOS web apps may expose the bottom safe-area outside that page. */
-html[data-view="home"],
-html[data-view="home"] body {
-  background: linear-gradient(#fff1df, #fdfbf8 160px);
+/* One viewport owner: the document scrolls for the home screen and the
+   lesson is a flex layout sized to the dynamic viewport. No fixed scroll
+   rectangle that can expose a second background below it on iOS. */
+html[data-view="home"] {
   color-scheme: light;
+}
+html[data-view="home"] body {
+  background: transparent;
 }
 html[data-view="lesson"],
 html[data-view="lesson"] body {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--bg);
   color-scheme: dark;
 }
-/* Use the safe area as the scrolling area's boundary: the title must never
-   scroll underneath the iOS status bar. The document paints both insets. */
+html[data-view="lesson"] #app {
+  height: 100%;
+}
 html[data-standalone] {
   --top-safe: env(safe-area-inset-top, 0px);
   --bottom-safe: env(safe-area-inset-bottom, 0px);
 }
 @media (orientation: portrait) and (max-width: 520px) {
   html[data-ios-standalone] {
-    /* Older installed WebKit sessions can return zero for the top inset. */
     --top-safe: max(50px, env(safe-area-inset-top, 0px));
   }
 }
-html[data-standalone] .home {
-  top: var(--top-safe);
-  bottom: 0;
+html[data-standalone][data-view="home"] body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--top-safe);
+  z-index: 10;
+  background: #fff1df;
 }
 html[data-standalone] .home-inner {
-  padding-top: 18px;
-  padding-bottom: calc(32px + var(--bottom-safe));
+  padding-top: calc(18px + var(--top-safe));
+  padding-bottom: max(16px, var(--bottom-safe));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }

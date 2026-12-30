@@ -142,9 +142,9 @@ function dv() {
 N.on("languageChanged", e => {
   const route = ai(routePath());
   if (route.lang !== e) history.pushState(ci, "", "#" + oi(route.path, e));
-  const scroll = sv.firstElementChild?.scrollTop ?? 0;
+  const scroll = window.scrollY;
   dv();
-  if (sv.firstElementChild) sv.firstElementChild.scrollTop = scroll;
+  window.scrollTo(0, scroll);
   sv.querySelector(`[data-lang="${e}"]`)?.focus({preventScroll: true});
 });
 window.addEventListener("hashchange", uv);
