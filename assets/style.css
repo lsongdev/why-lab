@@ -2102,12 +2102,40 @@ canvas.sky {
   }
 }
 
-/* Keep the home page within safe areas in installed standalone mode. */
-@media (display-mode: standalone) {
-  .home-inner {
-    padding-top: max(36px, env(safe-area-inset-top));
-    padding-bottom: max(48px, env(safe-area-inset-bottom));
-    padding-left: max(16px, env(safe-area-inset-left));
-    padding-right: max(16px, env(safe-area-inset-right));
+/* The document behind a fixed page must share its background, because
+   installed iOS web apps may expose the bottom safe-area outside that page. */
+html[data-view="home"],
+html[data-view="home"] body {
+  background: linear-gradient(#fff1df, #fdfbf8 160px);
+  color-scheme: light;
+}
+html[data-view="lesson"],
+html[data-view="lesson"] body {
+  background: var(--bg);
+  color-scheme: dark;
+}
+/* Use the safe area as the scrolling area's boundary: the title must never
+   scroll underneath the iOS status bar. The document paints both insets. */
+html[data-standalone] {
+  --top-safe: env(safe-area-inset-top, 0px);
+  --bottom-safe: env(safe-area-inset-bottom, 0px);
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  html[data-ios-standalone] {
+    /* Older installed WebKit sessions can return zero for the top inset. */
+    --top-safe: max(50px, env(safe-area-inset-top, 0px));
   }
+}
+html[data-standalone] .home {
+  top: var(--top-safe);
+  bottom: 0;
+}
+html[data-standalone] .home-inner {
+  padding-top: 18px;
+  padding-bottom: calc(32px + var(--bottom-safe));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+html[data-ios-standalone] .hud {
+  padding-top: max(12px, var(--top-safe));
 }

@@ -21,6 +21,12 @@ import { prepareSpeech } from "./audio/speech.js";
 import "./vendor/module-preload.js";
 
 var tv = new URL("./", import.meta.url).href;
+const root = document.documentElement;
+const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+if (standalone) root.dataset.standalone = "true";
+if (navigator.standalone === true || (standalone && /iPhone|iPad|iPod/.test(navigator.userAgent))) {
+  root.dataset.iosStandalone = "true";
+}
 
 [...fi.map(si)];
 
@@ -56,6 +62,9 @@ function rv(e, t) {
 
 function iv(e, t) {
   let n = rv(e, t);
+  const home = e === "/" || e === "/about";
+  root.dataset.view = home ? "home" : "lesson";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", home ? "#fff1df" : "#0b1033");
   ((document.documentElement.lang = n.lang),
     (document.title = n.title),
     document.head.querySelectorAll(`[data-page]`).forEach((e) => e.remove()));
