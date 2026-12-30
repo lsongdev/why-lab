@@ -1,0 +1,20 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {dirname,resolve,extname,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),process.env.SOURCE==='1'?'../source':'../reference');
+const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.wasm':'application/wasm','.bin':'application/octet-stream'};
+const host=process.env.HOST||'127.0.0.1',port=Number(process.env.PORT||8767);
+http.createServer(async(req,res)=>{
+ try{
+  if(req.method!=='GET'&&req.method!=='HEAD')throw Error();
+  const url=new URL(req.url,'http://localhost');const pathname=decodeURIComponent(url.pathname);
+  const ext=extname(pathname);
+  const path=resolve(root,ext?'.'+pathname:'index.html');
+  if(!path.startsWith(root+sep)||!types[extname(path)])throw Error();
+  const body=await readFile(path);
+  res.writeHead(200,{'Content-Type':types[extname(path)],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff',
+   'Content-Security-Policy':"default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'"});
+  res.end(req.method==='HEAD'?undefined:body);
+ }catch{res.writeHead(404);res.end('Not found');}
+}).listen(port,host,()=>console.log('Reference app listening at http://'+host+':'+port));

@@ -1,27 +1,34 @@
-# Why Lab · 为什么实验室
+# Why Lab
 
-私有的儿童互动科学课程验证项目。参考 [Teach Anything 新版](https://www.teach-anything.com/zh) 的每日一问和探案式教材。不是原站源码，不对外发布。
+Private, local interactive science learning prototype based on the current Teach Anything web experience by [lvwzhen](https://github.com/lvwzhen/teach-anything). The six original lesson flows, graphics, narration text, responsive layout and interaction behavior are the baseline. The initial independently designed prototype is retired; it remains in Git history.
 
-当前目标是验证观察、猜想、操作、反馈、收集线索、总结与小测验这一学习流程。六课分别为风扇、自行车、地球自转、空调制冷/制热、星星闪烁。实验是帮助理解的简化模型，不是精确物理仿真或拆修指南。
-
-## 本地运行
+## Run
 
 ```sh
 npm start
+# http://127.0.0.1:8768/zh
+HOST=192.168.2.111 PORT=8768 npm start
 ```
 
-打开 http://127.0.0.1:8765。默认仅监听回环地址。显式设置 HOST 可以在受信任的局域网中测试，不会自动发布。
+No framework or build process is required. Use the local server for history-based routes and JavaScript modules. The default server binds loopback; select a private LAN address explicitly for household testing.
+
+## Source organization
+
+- `source/app.js`: navigation, language and page mounting
+- `source/engine/`: DOM helpers, scene lifecycle, animation, canvas and interaction
+- `source/components/`: shared page controls and owl narration
+- `source/audio/`: sound effects, speech worker transport and browser speech fallback
+- `source/lessons/`: fan, bicycle, Earth, warm/cold AC, stars; shared AC simulation
+- `source/locales/`: bilingual text for each lesson and shared UI
+- `source/assets/`: shared stylesheet and placeholder speech worker
+- `source/vendor/`: local internationalization dependencies recovered from the build.
+
+This is a behavior-preserving reorganization of the local browser-delivered build, **not the author's original source tree**. Some internal identifiers and compressed expressions still need incremental readability improvements. The unmodified build is a local regression baseline under ignored `reference/`. Preserve attribution and obtain permission before distributing this derivative beyond private evaluation.
+
+The original speech worker has not been recovered: the placeholder signals failure so the existing browser speech fallback is used. A local TTS worker adapter is the next step. No external model is currently bundled.
+
+## Test
 
 ```sh
 npm test
 ```
-
-## 结构
-
-- `app.js`：课程目录、进度、交互和界面。
-- `scripts/course.js`：极小的通用课程状态与步骤，独立于 DOM。
-- `lessons/*.js`：课程文本、猜想、独立的 SVG 实验和动作状态机。
-- `scripts/narrator.js`：可替换的语音接口。当前只使用浏览器报告的本地中文语音，声音由用户主动启用。后续可接 SanoTTS；尚未集成 TinyASR。
-- `sw.js`：静态离线缓存（HTTPS 或 localhost 下可用；普通局域网 HTTP 不支持 Service Worker）。
-
-不用打包器、框架或外部资源；不强求全部数据驱动，不复制对方音频/视觉资源。第一轮重点是能玩通，再找可复用的交互模式。
