@@ -55,3 +55,11 @@ test('local speech only and explicit opt in',()=>{
  const narrator=createNarrator({speech,Utterance});assert.equal(narrator.speak('你好'),false);
  narrator.enabled=true;assert.equal(narrator.speak('你好'),true);narrator.enabled=false;assert.equal(spoken,1);assert.ok(stopped>=2);
 });
+
+test('fan and motor rotate at their explicit mechanical shaft, not artwork bounds',()=>{
+ const observe=fan.observe.render({power:true,seenOn:true,seenOff:false});
+ assert.match(observe,/transform="translate\(220 152\)"><g data-rotor="on"><animateTransform[^>]*from="0 0 0" to="360 0 0"/);
+ const stage=fan.experiments[1];
+ assert.match(stage.render({power:true,direction:-1}),/transform="translate\(360 168\)"><g data-rotor="on"><animateTransform[^>]*from="0 0 0" to="-360 0 0"/);
+ assert.doesNotMatch(fan.observe.render({power:false}),/animateTransform/);
+});
