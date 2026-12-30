@@ -20,7 +20,7 @@ function to() {
     ma = `loading`;
     try {
       ha = new Worker(
-        new URL(`/assets/worker-saDTnu5U.js`, `` + import.meta.url),
+        new URL("./tts-worker.js", import.meta.url),
         { type: `module` },
       );
     } catch {
@@ -189,6 +189,7 @@ function as() {
     (rs = lo = null),
     (es = Promise.resolve()),
     _a.size && ha?.postMessage(`cancel`),
+    _a.forEach(resolve => resolve(null)),
     _a.clear(),
     _o?.stop(),
     (_o = null),

@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {dirname,resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),process.env.SOURCE==='1'?'../source':'../reference');
-const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.wasm':'application/wasm','.bin':'application/octet-stream'};
+const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.svg':'image/svg+xml','.woff2':'font/woff2','.wasm':'application/wasm','.bin':'application/octet-stream','.gguf':'application/octet-stream','.json':'application/json; charset=utf-8'};
 const host=process.env.HOST||'127.0.0.1',port=Number(process.env.PORT||8767);
 http.createServer(async(req,res)=>{
  try{

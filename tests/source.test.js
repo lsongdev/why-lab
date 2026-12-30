@@ -16,3 +16,12 @@ test('all six original course modules have matching routes', async () => {
 test('entry uses ESM source, not a bundled artifact', async () => {
   const html=await readFile('source/index.html','utf8'); assert.match(html,/src="\/app\.js"/); assert.doesNotMatch(html,/index-[A-Za-z0-9]+\.js/);
 });
+test('Mili model files match manifest byte lengths and runtime exists', async () => {
+  const root = 'source/audio/mili/';
+  const data = JSON.parse(await readFile(root+'files.json','utf8'));
+  for (const {name,size} of [data.yomi, ...data.voices.map(v=>v.file), data.simd.wasm, data.relaxed.wasm]) {
+    assert.equal((await readFile(root+name)).length,size,name);
+  }
+  for (const variant of [data.simd,data.relaxed]) assert.ok((await readFile(root+variant.glue)).length>0);
+  assert.match(await readFile('source/audio/speech.js','utf8'),/new URL\("\.\/tts-worker\.js", import\.meta\.url\)/);
+});

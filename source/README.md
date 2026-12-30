@@ -20,12 +20,12 @@ No framework or build process is required. Use the local server for history-base
 - `source/audio/`: sound effects, speech worker transport and browser speech fallback
 - `source/lessons/`: fan, bicycle, Earth, warm/cold AC, stars; shared AC simulation
 - `source/locales/`: bilingual text for each lesson and shared UI
-- `source/assets/`: shared stylesheet and placeholder speech worker
+- `source/assets/`: shared stylesheet
 - `source/vendor/`: local internationalization dependencies recovered from the build.
 
 This is a behavior-preserving reorganization of the local browser-delivered build, **not the author's original source tree**. Some internal identifiers and compressed expressions still need incremental readability improvements. The unmodified build is a local regression baseline under ignored `reference/`. Preserve attribution and obtain permission before distributing this derivative beyond private evaluation.
 
-The original speech worker has not been recovered: the placeholder signals failure so the existing browser speech fallback is used. A local TTS worker adapter is the next step. No external model is currently bundled.
+Chinese narration uses [Mili TTS](https://github.com/kevinzhow/mili-tts) in a dedicated Web Worker. One Suqing voice and polyphone model are bundled locally with SIMD and relaxed-SIMD WebAssembly runtimes, with Apache-2.0 attribution under `source/audio/mili/`. English and unsupported browsers use the browser speech synthesis fallback. The original reference worker remains unavailable.
 
 ## Test
 
