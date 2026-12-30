@@ -141,3 +141,9 @@ N.on("languageChanged", e => {
 window.addEventListener("hashchange", uv);
 history.replaceState(ci, "", "#" + oi(ai(routePath()).path, mi()));
 uv();
+
+// Installable/offline enhancement; LAN HTTP on iPhone still supports the
+// system Add to Home Screen action, but Service Workers require HTTPS.
+if (isSecureContext && "serviceWorker" in navigator) {
+  navigator.serviceWorker.register(new URL("./sw.js", import.meta.url)).catch(error => console.warn("Service worker:",error));
+}

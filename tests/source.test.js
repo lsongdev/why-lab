@@ -25,3 +25,19 @@ test('Mili model files match manifest byte lengths and runtime exists', async ()
   for (const variant of [data.simd,data.relaxed]) assert.ok((await readFile(root+variant.glue)).length>0);
   assert.match(await readFile('audio/speech.js','utf8'),/new URL\("\.\/tts-worker\.js", import\.meta\.url\)/);
 });
+test('installable manifest uses project-relative routes and valid PNG icons', async () => {
+  const manifest = JSON.parse(await readFile('manifest.webmanifest','utf8'));
+  assert.equal(manifest.display,'standalone');
+  assert.equal(manifest.scope,'./');
+  assert.ok(manifest.start_url.startsWith('./'));
+  for (const icon of manifest.icons) {
+    const image=await readFile(icon.src); const size=Number(icon.sizes.split('x')[0]);
+    assert.equal(image.subarray(1,4).toString(),'PNG');
+    assert.equal(image.readUInt32BE(16),size); assert.equal(image.readUInt32BE(20),size);
+  }
+  execFileSync(process.execPath,['--check','sw.js']);
+  assert.match(await readFile('index.html','utf8'),/apple-touch-icon/);
+  const sw=await readFile('sw.js','utf8');
+  const files=JSON.parse(sw.match(/const files = (\[[\s\S]*?\]);/)[1]);
+  for (const file of files) assert.ok((await readFile(file)).length>0,file);
+});

@@ -2101,3 +2101,13 @@ canvas.sky {
     overflow-wrap: normal;
   }
 }
+
+/* Keep the home page within safe areas in installed standalone mode. */
+@media (display-mode: standalone) {
+  .home-inner {
+    padding-top: max(36px, env(safe-area-inset-top));
+    padding-bottom: max(48px, env(safe-area-inset-bottom));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+}

@@ -32,3 +32,12 @@ Chinese narration uses [Mili TTS](https://github.com/kevinzhow/mili-tts) in a de
 ```sh
 npm test
 ```
+
+## Add to Home Screen
+
+Open the app in Safari on iPhone or iPad, tap Share, then Add to Home Screen.
+The manifest, standalone display mode and Apple touch icon also work under a
+project-relative Pages URL. On HTTPS or localhost the service worker caches
+the app shell; speech-model assets are cached on demand. iOS can add the LAN
+HTTP page as a web app, but offline Service Worker support requires HTTPS.
+Bump the shell cache version in `sw.js` when changing the precached file list.
