@@ -62,7 +62,7 @@ function SiteHeader({ page, language }) {
 function SiteFooter() {
   return html`
     <footer class="home-foot">
-      <div>Why Lab · ${uiText("basedOn")}<${ExternalLink} href="https://www.teach-anything.com">Teach Anything<//> (<${AuthorLink} />)</div>
+      <div></div>
     </footer>
   `;
 }
